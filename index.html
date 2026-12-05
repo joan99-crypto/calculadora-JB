@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>💱 Conversor USD · USDT · VES</title>
+<title>💱 Calculadora JoanB · Conversor USD · USDT · VES</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif;
 display:grid;place-items:center;min-height:100vh;padding:16px}
 main{width:min(450px,100%);background:#151515;padding:25px;border-radius:18px;
 box-shadow:0 0 25px #00ff8840}
-h1{text-align:center;color:#00ff88;margin-top:0;font-size:24px}
+h1{text-align:center;color:#00ff88;margin-top:0;font-size:23px;line-height:1.3}
+.subtitulo{display:block;font-size:15px;color:#9ef5c8;font-weight:normal;margin-top:4px}
 label{display:block;margin-top:14px;color:#bbb;font-size:14px}
 input,select,button{width:100%;padding:12px;margin-top:6px;border:0;
 border-radius:9px;font-size:16px}
@@ -32,7 +33,10 @@ text-align:center;font-size:21px;line-height:1.5}
 </head>
 <body>
 <main>
-  <h1>💱 Conversor Venezuela 🇻🇪</h1>
+  <h1>
+    💱 Calculadora JoanB 🇻🇪
+    <span class="subtitulo">Conversor USD · USDT · VES</span>
+  </h1>
 
   <label>⚙️ Modo de tasas</label>
   <div class="modo-grupo">
@@ -45,7 +49,7 @@ text-align:center;font-size:21px;line-height:1.5}
   <label for="bcv">📈 Tasa USD BCV (Bs)</label>
   <input id="bcv" type="number" value="0" min="0" step="any">
 
-  <label for="usdt">🪙 Tasa USDT Binance (Bs)</label>
+  <label for="usdt">🪙 Tasa USDT / Paralelo (Bs)</label>
   <input id="usdt" type="number" value="0" min="0" step="any">
 
   <label for="cantidad">💵 Cantidad</label>
@@ -78,9 +82,8 @@ const estadoSyncEl = document.getElementById("estadoSync");
 const btnManualEl = document.getElementById("btnManual");
 const btnAutoEl = document.getElementById("btnAuto");
 
-// Cambia aquí la URL de tu endpoint JSON si usas un proxy o API propia
-// Debe responder con algo como: { "bcv": 45.2, "usdt": 52.8 }
-const API_TASAS_URL = "";
+const API_BCV = "https://ve.dolarapi.com/v1/dolares/oficial";
+const API_USDT = "https://ve.dolarapi.com/v1/dolares/paralelo";
 
 let modoActual = localStorage.getItem("modo_tasas") || "manual";
 
@@ -106,39 +109,39 @@ function setModo(nuevoModo) {
 
 async function cargarTasasAutomaticas() {
   estadoSyncEl.style.color = "#ffd166";
-  estadoSyncEl.textContent = "Consultando tasas automáticas...";
-
-  if (!API_TASAS_URL) {
-    estadoSyncEl.style.color = "#ff8fa3";
-    estadoSyncEl.textContent = "Sin API configurada. Cambia a Manual o define API_TASAS_URL.";
-    convertir();
-    return;
-  }
+  estadoSyncEl.textContent = "Consultando tasas en línea...";
 
   try {
-    const resp = await fetch(API_TASAS_URL, { cache: "no-store" });
-    if (!resp.ok) {
-      throw new Error(`HTTP ${resp.status}`);
+    const [respBcv, respUsdt] = await Promise.all([
+      fetch(API_BCV, { cache: "no-store" }),
+      fetch(API_USDT, { cache: "no-store" })
+    ]);
+
+    if (!respBcv.ok || !respUsdt.ok) {
+      throw new Error("Error al consultar la API");
     }
-    const data = await resp.json();
-    const tasaBcv = Number(data.bcv);
-    const tasaUsdt = Number(data.usdt);
+
+    const dataBcv = await respBcv.json();
+    const dataUsdt = await respUsdt.json();
+
+    const tasaBcv = Number(dataBcv.promedio);
+    const tasaUsdt = Number(dataUsdt.promedio);
 
     if (tasaBcv <= 0 || tasaUsdt <= 0) {
-      throw new Error("Datos de tasas inválidos");
+      throw new Error("Tasas recibidas inválidas");
     }
 
-    bcvEl.value = tasaBcv;
-    usdtEl.value = tasaUsdt;
-    localStorage.setItem("tasa_bcv", String(tasaBcv));
-    localStorage.setItem("tasa_usdt", String(tasaUsdt));
+    bcvEl.value = tasaBcv.toFixed(2);
+    usdtEl.value = tasaUsdt.toFixed(2);
+    localStorage.setItem("tasa_bcv", bcvEl.value);
+    localStorage.setItem("tasa_usdt", usdtEl.value);
 
     estadoSyncEl.style.color = "#00ff88";
     estadoSyncEl.textContent = `Actualizado: ${new Date().toLocaleTimeString("es-VE")}`;
     convertir();
   } catch (err) {
     estadoSyncEl.style.color = "#ff8fa3";
-    estadoSyncEl.textContent = "No se pudo obtener tasa automática; revisa conexión o usa Manual.";
+    estadoSyncEl.textContent = "No se pudo conectar (sin internet o API caída). Usa Manual.";
     convertir();
   }
 }
@@ -171,7 +174,6 @@ function convertir() {
   infoEl.textContent = `BCV: ${b.toFixed(2)} Bs · USDT: ${u.toFixed(2)} Bs`;
 }
 
-// Restaurar últimas tasas guardadas al cargar
 const guardadaBcv = localStorage.getItem("tasa_bcv");
 const guardadaUsdt = localStorage.getItem("tasa_usdt");
 if (guardadaBcv !== null) bcvEl.value = guardadaBcv;
