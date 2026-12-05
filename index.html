@@ -5,72 +5,184 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>💱 Conversor USD · USDT · VES</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080808;color:#fff;
-font-family:Arial;display:grid;place-items:center;min-height:100vh}
-main{width:min(440px,92%);background:#151515;padding:25px;border-radius:18px;
-box-shadow:0 0 25px #00ff8840}h1{text-align:center;color:#00ff88}
-label{display:block;margin-top:14px;color:#bbb}
-input,select,button{width:100%;padding:13px;margin-top:6px;border:0;
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif;
+display:grid;place-items:center;min-height:100vh;padding:16px}
+main{width:min(450px,100%);background:#151515;padding:25px;border-radius:18px;
+box-shadow:0 0 25px #00ff8840}
+h1{text-align:center;color:#00ff88;margin-top:0;font-size:24px}
+label{display:block;margin-top:14px;color:#bbb;font-size:14px}
+input,select,button{width:100%;padding:12px;margin-top:6px;border:0;
 border-radius:9px;font-size:16px}
 input,select{background:#292929;color:#fff}
-button{background:#00b86b;color:#fff;font-weight:bold;cursor:pointer;margin-top:20px}
+input:disabled{background:#1b1b1b;color:#888;cursor:not-allowed}
+.modo-grupo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.modo-btn{margin-top:0;padding:10px;font-size:14px;background:#262626;color:#ccc;border:1px solid #383838}
+.modo-btn.activo{background:#00b86b;color:#fff;border-color:#00ff88}
+.acciones{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:18px}
+.acciones button{margin-top:0}
+.btn-sync{width:auto;padding:0 16px;background:#2b2b2b;color:#00ff88;border:1px solid #00ff8855}
+.btn-convertir{background:#00b86b;color:#fff;font-weight:bold;cursor:pointer}
+button{cursor:pointer}
 .resultado{margin-top:20px;padding:18px;background:#222;border-radius:12px;
-text-align:center;font-size:22px}.info{font-size:13px;color:#aaa;
-margin-top:15px;text-align:center}
+text-align:center;font-size:21px;line-height:1.5}
+.info{font-size:13px;color:#aaa;margin-top:12px;text-align:center;line-height:1.4}
+.estado{font-size:12px;color:#00ff88;text-align:center;margin-top:8px;min-height:18px}
 </style>
 </head>
 <body>
 <main>
-<h1>💱 Conversor Venezuela 🇻🇪</h1>
+  <h1>💱 Conversor Venezuela 🇻🇪</h1>
 
-<label>📈 Tasa USD BCV</label>
-<input id="bcv" type="number" value="0" min="0" step="any">
+  <label>⚙️ Modo de tasas</label>
+  <div class="modo-grupo">
+    <button type="button" id="btnManual" class="modo-btn activo" onclick="setModo('manual')">✍️ Manual</button>
+    <button type="button" id="btnAuto" class="modo-btn" onclick="setModo('auto')">🌐 Automática</button>
+  </div>
 
-<label>🪙 Tasa USDT Binance</label>
-<input id="usdt" type="number" value="0" min="0" step="any">
+  <div id="estadoSync" class="estado">Modo manual activo</div>
 
-<label>💵 Cantidad</label>
-<input id="cantidad" type="number" value="1" min="0" step="any">
+  <label for="bcv">📈 Tasa USD BCV (Bs)</label>
+  <input id="bcv" type="number" value="0" min="0" step="any">
 
-<label>🔄 Convertir desde</label>
-<select id="moneda">
-<option value="USD">USD · Dólar BCV</option>
-<option value="USDT">USDT · Binance P2P</option>
-<option value="VES">VES · Bolívar</option>
-</select>
+  <label for="usdt">🪙 Tasa USDT Binance (Bs)</label>
+  <input id="usdt" type="number" value="0" min="0" step="any">
 
-<button onclick="convertir()">🔁 Convertir</button>
+  <label for="cantidad">💵 Cantidad</label>
+  <input id="cantidad" type="number" value="1" min="0" step="any">
 
-<div id="resultado" class="resultado">Introduce las tasas</div>
-<div id="info" class="info"></div>
+  <label for="moneda">🔄 Convertir desde</label>
+  <select id="moneda">
+    <option value="USD">USD · Dólar BCV</option>
+    <option value="USDT">USDT · Binance P2P</option>
+    <option value="VES">VES · Bolívar</option>
+  </select>
+
+  <div class="acciones">
+    <button type="button" class="btn-convertir" onclick="convertir()">🔁 Convertir</button>
+    <button type="button" id="btnActualizar" class="btn-sync" onclick="cargarTasasAutomaticas()" title="Actualizar tasas automáticas">🔄 Auto</button>
+  </div>
+
+  <div id="resultado" class="resultado">Introduce las tasas para ver el resultado</div>
+  <div id="info" class="info"></div>
 </main>
 
 <script>
-function convertir(){
- const b=Number(document.getElementById("bcv").value);
- const u=Number(document.getElementById("usdt").value);
- const n=Number(document.getElementById("cantidad").value)||0;
- const m=document.getElementById("moneda").value;
+const bcvEl = document.getElementById("bcv");
+const usdtEl = document.getElementById("usdt");
+const cantidadEl = document.getElementById("cantidad");
+const monedaEl = document.getElementById("moneda");
+const resultadoEl = document.getElementById("resultado");
+const infoEl = document.getElementById("info");
+const estadoSyncEl = document.getElementById("estadoSync");
+const btnManualEl = document.getElementById("btnManual");
+const btnAutoEl = document.getElementById("btnAuto");
 
- if(b<=0||u<=0){
-  resultado.textContent="⚠️ Introduce ambas tasas";
-  info.textContent="";
-  return;
- }
+// Cambia aquí la URL de tu endpoint JSON si usas un proxy o API propia
+// Debe responder con algo como: { "bcv": 45.2, "usdt": 52.8 }
+const API_TASAS_URL = "";
 
- const ves=m==="USD"?n*b:m==="USDT"?n*u:n;
- const usd=ves/b, usdtV=ves/u;
+let modoActual = localStorage.getItem("modo_tasas") || "manual";
 
- resultado.innerHTML=
- `🇻🇪 <b>${ves.toLocaleString("es-VE",
- {maximumFractionDigits:2})} Bs</b><br>
- 💵 $${usd.toFixed(2)} · 🪙 ${usdtV.toFixed(2)} USDT`;
+function setModo(nuevoModo) {
+  modoActual = nuevoModo;
+  localStorage.setItem("modo_tasas", nuevoModo);
 
- info.textContent=BCV: ${b.toFixed(2)} Bs · USDT: ${u.toFixed(2)} Bs;
+  const esManual = nuevoModo === "manual";
+  btnManualEl.classList.toggle("activo", esManual);
+  btnAutoEl.classList.toggle("activo", !esManual);
+
+  bcvEl.disabled = !esManual;
+  usdtEl.disabled = !esManual;
+
+  if (esManual) {
+    estadoSyncEl.style.color = "#00ff88";
+    estadoSyncEl.textContent = "Modo manual activo — escribe o ajusta las tasas";
+    convertir();
+  } else {
+    cargarTasasAutomaticas();
+  }
 }
 
-document.querySelectorAll("input,select").forEach(x=>
- x.addEventListener("input",convertir));
+async function cargarTasasAutomaticas() {
+  estadoSyncEl.style.color = "#ffd166";
+  estadoSyncEl.textContent = "Consultando tasas automáticas...";
+
+  if (!API_TASAS_URL) {
+    estadoSyncEl.style.color = "#ff8fa3";
+    estadoSyncEl.textContent = "Sin API configurada. Cambia a Manual o define API_TASAS_URL.";
+    convertir();
+    return;
+  }
+
+  try {
+    const resp = await fetch(API_TASAS_URL, { cache: "no-store" });
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+    const data = await resp.json();
+    const tasaBcv = Number(data.bcv);
+    const tasaUsdt = Number(data.usdt);
+
+    if (tasaBcv <= 0 || tasaUsdt <= 0) {
+      throw new Error("Datos de tasas inválidos");
+    }
+
+    bcvEl.value = tasaBcv;
+    usdtEl.value = tasaUsdt;
+    localStorage.setItem("tasa_bcv", String(tasaBcv));
+    localStorage.setItem("tasa_usdt", String(tasaUsdt));
+
+    estadoSyncEl.style.color = "#00ff88";
+    estadoSyncEl.textContent = `Actualizado: ${new Date().toLocaleTimeString("es-VE")}`;
+    convertir();
+  } catch (err) {
+    estadoSyncEl.style.color = "#ff8fa3";
+    estadoSyncEl.textContent = "No se pudo obtener tasa automática; revisa conexión o usa Manual.";
+    convertir();
+  }
+}
+
+function convertir() {
+  const b = Number(bcvEl.value);
+  const u = Number(usdtEl.value);
+  const n = Math.max(0, Number(cantidadEl.value) || 0);
+  const m = monedaEl.value;
+
+  if (modoActual === "manual") {
+    localStorage.setItem("tasa_bcv", bcvEl.value);
+    localStorage.setItem("tasa_usdt", usdtEl.value);
+  }
+
+  if (b <= 0 || u <= 0) {
+    resultadoEl.textContent = "⚠️ Introduce ambas tasas (mayor que 0)";
+    infoEl.textContent = "";
+    return;
+  }
+
+  const ves = m === "USD" ? n * b : m === "USDT" ? n * u : n;
+  const usd = ves / b;
+  const usdtV = ves / u;
+
+  resultadoEl.innerHTML =
+    `🇻🇪 <b>${ves.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Bs</b><br>` +
+    `💵 $${usd.toFixed(2)} · 🪙 ${usdtV.toFixed(2)} USDT`;
+
+  infoEl.textContent = `BCV: ${b.toFixed(2)} Bs · USDT: ${u.toFixed(2)} Bs`;
+}
+
+// Restaurar últimas tasas guardadas al cargar
+const guardadaBcv = localStorage.getItem("tasa_bcv");
+const guardadaUsdt = localStorage.getItem("tasa_usdt");
+if (guardadaBcv !== null) bcvEl.value = guardadaBcv;
+if (guardadaUsdt !== null) usdtEl.value = guardadaUsdt;
+
+[bcvEl, usdtEl, cantidadEl, monedaEl].forEach(el => {
+  el.addEventListener("input", convertir);
+  el.addEventListener("change", convertir);
+});
+
+setModo(modoActual);
 </script>
 </body>
 </html>
