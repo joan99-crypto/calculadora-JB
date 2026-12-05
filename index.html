@@ -1,132 +1,74 @@
-<!DOCTYPE html>
-<html lang="es" class="dark">
+<!doctype html>
+<html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#020617" />
-  <title>Calculadora Brecha Cambiaria & Ahorro USDT</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    /* Evita rebotes o desbordes horizontales en móviles */
-    html, body {
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-    }
-    /* Quita flechas nativas de input number en escritorio para un diseño más limpio */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-      appearance: textfield;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>💱 Conversor USD · USDT · VES</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080808;color:#fff;
+font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
+main{width:min(440px,92%);background:#151515;padding:25px;border-radius:18px;
+box-shadow:0 0 25px #00ff8840}h1{text-align:center;color:#00ff88}
+label{display:block;margin-top:14px;color:#bbb}input,select,button{width:100%;
+padding:13px;margin-top:6px;border:0;border-radius:9px;font-size:16px}
+input,select{background:#292929;color:#fff}button{background:#00b86b;color:#fff;
+font-weight:bold;cursor:pointer;margin-top:20px}.resultado{margin-top:20px;
+padding:18px;background:#222;border-radius:12px;text-align:center;font-size:22px}
+.info{font-size:13px;color:#aaa;margin-top:15px;text-align:center}
+</style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-[100dvh] flex flex-col justify-center items-center p-3 sm:p-6 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+<body>
+<main>
+<h1>💱 Conversor Venezuela 🇻🇪</h1>
 
-  <main class="w-full max-w-md md:max-w-2xl bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-6 md:p-7 shadow-2xl space-y-5">
-    <!-- Encabezado adaptable -->
-    <header class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 border-b border-slate-800 pb-4">
-      <div class="min-w-0">
-        <h1 class="text-lg sm:text-xl md:text-2xl font-bold text-emerald-400 tracking-tight truncate">
-          Arbitraje & Ahorro USDT
-        </h1>
-        <p id="estadoConexion" class="text-xs text-slate-400 mt-0.5 truncate">
-          Conectando para obtener tasa del día...
-        </p>
-      </div>
-      <button
-        type="button"
-        onclick="obtenerTasasEnVivo()"
-        id="btnSync"
-        class="w-full sm:w-auto shrink-0 text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] disabled:opacity-60 text-white font-semibold px-4 py-2.5 sm:py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5"
-      >
-        <span id="iconoSync">🔄</span>
-        <span id="textoSync">Actualizar</span>
-      </button>
-    </header>
+<label>💵 Cantidad</label>
+<input id="cantidad" type="number" value="1" min="0" step="any">
 
-    <!-- Layout principal: 1 columna en móvil, 2 columnas en PC (md+) -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-start">
+<label>🔄 Convertir desde</label>
+<select id="moneda">
+<option value="USD">USD · Dólar BCV</option>
+<option value="USDT">USDT · Binance P2P</option>
+<option value="VES">VES · Bolívar</option>
+</select>
 
-      <!-- Columna de entradas -->
-      <section class="md:col-span-7 space-y-4">
-        <!-- Precio en Dólares -->
-        <div>
-          <label for="precioUsd" class="block text-xs uppercase tracking-wider text-slate-400 font-medium mb-1.5">
-            Precio del producto / servicio ($)
-          </label>
-          <input
-            type="number"
-            id="precioUsd"
-            value="100"
-            step="0.01"
-            inputmode="decimal"
-            oninput="calcular()"
-            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-lg sm:text-xl font-semibold text-white focus:outline-none focus:border-emerald-500 transition"
-          />
-        </div>
+<button onclick="convertir()">🔁 Convertir</button>
 
-        <!-- Tasas BCV y Binance -->
-        <div class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 gap-3">
-          <div>
-            <div class="flex justify-between items-center mb-1.5">
-              <label for="tasaBcv" class="text-xs text-slate-400 font-medium">Tasa BCV (Bs)</label>
-              <span id="tagBcv" class="text-[10px] text-emerald-400/90 font-mono bg-emerald-950/60 px-1.5 py-0.5 rounded">BCV</span>
-            </div>
-            <input
-              type="number"
-              id="tasaBcv"
-              value="0"
-              step="0.0001"
-              inputmode="decimal"
-              oninput="calcular()"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-medium text-white focus:outline-none focus:border-emerald-500 transition"
-            />
-          </div>
+<div id="resultado" class="resultado">Cargando tasas…</div>
+<div id="info" class="info"></div>
+</main>
 
-          <div>
-            <div class="flex justify-between items-center mb-1.5">
-              <label for="tasaUsdt" class="text-xs text-slate-400 font-medium">Venta USDT (Bs)</label>
-              <span id="tagUsdt" class="text-[10px] text-amber-400/90 font-mono bg-amber-950/60 px-1.5 py-0.5 rounded">Binance P2P</span>
-            </div>
-            <input
-              type="number"
-              id="tasaUsdt"
-              value="0"
-              step="0.01"
-              inputmode="decimal"
-              oninput="calcular()"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-medium text-white focus:outline-none focus:border-emerald-500 transition"
-            />
-          </div>
-        </div>
+<script>
+let bcv=0,usdt=0;
 
-        <!-- Tasa Alternativa y Comisión -->
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="tasaOtra" class="block text-xs text-slate-400 font-medium mb-1.5">
-              Tasa Alternativa (Bs)
-            </label>
-            <input
-              type="number"
-              id="tasaOtra"
-              value="0"
-              step="0.01"
-              inputmode="decimal"
-              oninput="calcular()"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-medium text-white focus:outline-none focus:border-emerald-500 transition"
-            />
-          </div>
+async function cargar(){
+ try{
+  const a=await fetch("https://vexpay.app/tasa-bcv.json");
+  const j=await a.json(); bcv=Number(j.usd.rate);
+  const b=await fetch("https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search",
+   {method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({asset:"USDT",fiat:"VES",tradeType:"SELL",
+   page:1,rows:10,payTypes:[]})});
+  const d=await b.json();
+  usdt=d.data.reduce((s,x)=>s+Number(x.adv.price),0)/d.data.length;
+  document.getElementById("info").textContent=
+   BCV: ${bcv.toFixed(2)} Bs · USDT Binance: ${usdt.toFixed(2)} Bs;
+  convertir();
+ }catch(e){
+  document.getElementById("resultado").textContent="⚠️ No se pudieron cargar las tasas";
+  document.getElementById("info").textContent="Revisa tu conexión o intenta nuevamente.";
+ }
+}
 
-          <div>
-            <label for="comision" class="block text-xs text-slate-400 font-medium mb-1.5">
-              Comisión P2P (%)
-            </label>
-            <input
-              type="number"
-              id="comision"
-              value="0"
-              step="0.
+function convertir(){
+ const n=Number(document.getElementById("cantidad").value)||0;
+ const m=document.getElementById("moneda").value;
+ let ves=m==="USD"?n*bcv:m==="USDT"?n*usdt:n;
+ let usd=ves/bcv, u=ves/usdt;
+ document.getElementById("resultado").innerHTML=
+ `🇻🇪 <b>${ves.toLocaleString("es-VE",{maximumFractionDigits:2})} Bs</b><br>
+  💵 $${usd.toFixed(2)} · 🪙 ${u.toFixed(2)} USDT`;
+}
+cargar();
+</script>
+</body>
+</html>
