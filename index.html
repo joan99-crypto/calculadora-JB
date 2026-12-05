@@ -28,7 +28,7 @@ button{cursor:pointer}
 .resultado{margin-top:20px;padding:18px;background:#222;border-radius:12px;
 text-align:center;font-size:21px;line-height:1.5}
 .info{font-size:13px;color:#aaa;margin-top:12px;text-align:center;line-height:1.4}
-.estado{font-size:12px;color:#00ff88;text-align:center;margin-top:8px;min-height:18px}
+.estado{font-size:12px;color:#00ff88;text-align:center;margin-top:8px;min-height:18px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -64,7 +64,7 @@ text-align:center;font-size:21px;line-height:1.5}
 
   <div class="acciones">
     <button type="button" class="btn-convertir" onclick="convertir()">🔁 Convertir</button>
-    <button type="button" id="btnActualizar" class="btn-sync" onclick="cargarTasasAutomaticas()" title="Actualizar tasas automáticas">🔄 Auto</button>
+    <button type="button" id="btnActualizar" class="btn-sync" onclick="cargarTasasAutomaticas(true)" title="Forzar actualización ahora">🔄 Auto</button>
   </div>
 
   <div id="resultado" class="resultado">Introduce las tasas para ver el resultado</div>
@@ -82,10 +82,31 @@ const estadoSyncEl = document.getElementById("estadoSync");
 const btnManualEl = document.getElementById("btnManual");
 const btnAutoEl = document.getElementById("btnAuto");
 
-const API_BCV = "https://ve.dolarapi.com/v1/dolares/oficial";
+// Terceros que leen la tasa oficial BCV sin consultar bcv.org.ve directo desde el navegador
+const PROXY_BCV_TEXTO = "https://r.jina.ai/http://www.bcv.org.ve/";
+const API_BCV_RESPALDO = "https://ve.dolarapi.com/v1/dolares/oficial";
 const API_USDT = "https://ve.dolarapi.com/v1/dolares/paralelo";
 
+const INTERVALO_AUTO_MS = 300000; // Revisión cada 5 minutos
+
 let modoActual = localStorage.getItem("modo_tasas") || "manual";
+let timerAuto = null;
+
+function detenerTemporizadorAuto() {
+  if (timerAuto !== null) {
+    clearInterval(timerAuto);
+    timerAuto = null;
+  }
+}
+
+function iniciarTemporizadorAuto() {
+  detenerTemporizadorAuto();
+  timerAuto = setInterval(() => {
+    if (modoActual === "auto") {
+      cargarTasasAutomaticas(false);
+    }
+  }, INTERVALO_AUTO_MS);
+}
 
 function setModo(nuevoModo) {
   modoActual = nuevoModo;
@@ -99,49 +120,85 @@ function setModo(nuevoModo) {
   usdtEl.disabled = !esManual;
 
   if (esManual) {
+    detenerTemporizadorAuto();
     estadoSyncEl.style.color = "#00ff88";
     estadoSyncEl.textContent = "Modo manual activo — escribe o ajusta las tasas";
     convertir();
   } else {
-    cargarTasasAutomaticas();
+    estadoSyncEl.style.color = "#ffd166";
+    estadoSyncEl.textContent = "Modo automático activo — consultando tasa BCV...";
+    cargarTasasAutomaticas(true);
+    iniciarTemporizadorAuto();
   }
 }
 
-async function cargarTasasAutomaticas() {
-  estadoSyncEl.style.color = "#ffd166";
-  estadoSyncEl.textContent = "Consultando tasas en línea...";
+function urlSinCache(baseUrl) {
+  const sep = baseUrl.includes("?") ? "&" : "?";
+  return `${baseUrl}${sep}_=${Date.now()}`;
+}
+
+// Extrae la tasa USD publicada en el portal BCV a través del servicio lector de terceros
+async function obtenerBcvViaTercero() {
+  try {
+    const resp = await fetch(urlSinCache(PROXY_BCV_TEXTO), { cache: "no-store" });
+    if (!resp.ok) throw new Error("Proxy BCV no disponible");
+
+    const texto = await resp.text();
+    // Busca el bloque USD seguido del valor con coma decimal (ej. USD 45,12340000)
+    const match = texto.match(/USD\s+([0-9]{1,4}[.,][0-9]{2,8})/i);
+    if (!match) throw new Error("No se encontró USD en respuesta del proxy");
+
+    const valor = Number(match[1].replace(",", "."));
+    if (valor > 0) {
+      return { tasa: valor, origen: "BCV vía proxy" };
+    }
+  } catch (_) {
+    // Si el proxy falla o tarda, pasa al respaldo JSON
+  }
+
+  const respRespaldo = await fetch(urlSinCache(API_BCV_RESPALDO), { cache: "no-store" });
+  if (!respRespaldo.ok) throw new Error("Error en respaldo BCV");
+  const data = await respRespaldo.json();
+  const valorRespaldo = Number(data.promedio);
+  if (valorRespaldo <= 0) throw new Error("Valor BCV inválido");
+
+  return { tasa: valorRespaldo, origen: "DolarApi BCV" };
+}
+
+async function obtenerUsdt() {
+  const resp = await fetch(urlSinCache(API_USDT), { cache: "no-store" });
+  if (!resp.ok) throw new Error("Error en API USDT");
+  const data = await resp.json();
+  const valor = Number(data.promedio);
+  if (valor <= 0) throw new Error("Valor USDT inválido");
+  return valor;
+}
+
+async function cargarTasasAutomaticas(forzadoManualmente = true) {
+  if (forzadoManualmente) {
+    estadoSyncEl.style.color = "#ffd166";
+    estadoSyncEl.textContent = "Consultando tasa BCV vía tercero...";
+  }
 
   try {
-    const [respBcv, respUsdt] = await Promise.all([
-      fetch(API_BCV, { cache: "no-store" }),
-      fetch(API_USDT, { cache: "no-store" })
+    const [bcvInfo, tasaUsdt] = await Promise.all([
+      obtenerBcvViaTercero(),
+      obtenerUsdt()
     ]);
 
-    if (!respBcv.ok || !respUsdt.ok) {
-      throw new Error("Error al consultar la API");
-    }
-
-    const dataBcv = await respBcv.json();
-    const dataUsdt = await respUsdt.json();
-
-    const tasaBcv = Number(dataBcv.promedio);
-    const tasaUsdt = Number(dataUsdt.promedio);
-
-    if (tasaBcv <= 0 || tasaUsdt <= 0) {
-      throw new Error("Tasas recibidas inválidas");
-    }
-
-    bcvEl.value = tasaBcv.toFixed(2);
+    bcvEl.value = bcvInfo.tasa.toFixed(2);
     usdtEl.value = tasaUsdt.toFixed(2);
     localStorage.setItem("tasa_bcv", bcvEl.value);
     localStorage.setItem("tasa_usdt", usdtEl.value);
 
+    const horaConsulta = new Date().toLocaleTimeString("es-VE");
     estadoSyncEl.style.color = "#00ff88";
-    estadoSyncEl.textContent = `Actualizado: ${new Date().toLocaleTimeString("es-VE")}`;
+    estadoSyncEl.textContent = `Actualizado (${horaConsulta}) · Fuente: ${bcvInfo.origen}`;
+
     convertir();
   } catch (err) {
     estadoSyncEl.style.color = "#ff8fa3";
-    estadoSyncEl.textContent = "No se pudo conectar (sin internet o API caída). Usa Manual.";
+    estadoSyncEl.textContent = "No se pudo conectar con los servicios. Usa modo Manual.";
     convertir();
   }
 }
@@ -173,6 +230,12 @@ function convertir() {
 
   infoEl.textContent = `BCV: ${b.toFixed(2)} Bs · USDT: ${u.toFixed(2)} Bs`;
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && modoActual === "auto") {
+    cargarTasasAutomaticas(false);
+  }
+});
 
 const guardadaBcv = localStorage.getItem("tasa_bcv");
 const guardadaUsdt = localStorage.getItem("tasa_usdt");
