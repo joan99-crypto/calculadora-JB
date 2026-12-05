@@ -1,22 +1,21 @@
-calculadora
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calculadora Brecha Cambiaria & Ahorro USDT (Offline Ready)</title>
+  <title>Calculadora Brecha Cambiaria & Ahorro USDT</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans">
 
   <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
-    <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+    <div class="flex justify-between items-start gap-2 border-b border-slate-800 pb-4">
       <div>
         <h1 class="text-xl font-bold text-emerald-400">Arbitraje & Ahorro USDT</h1>
-        <p id="fechaActualizacion" class="text-xs text-slate-400">Modo offline (Sin conexión requerido)</p>
+        <p id="estadoConexion" class="text-xs text-slate-400 mt-0.5">Conectando para obtener tasa del día...</p>
       </div>
-      <button onclick="cargarTasas(true)" id="btnSync" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">
-        🔄 Actualizar API
+      <button onclick="obtenerTasasEnVivo()" id="btnSync" class="shrink-0 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-3 py-1.5 rounded-lg transition cursor-pointer">
+        🔄 Actualizar
       </button>
     </div>
 
@@ -27,16 +26,16 @@ calculadora
         class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-lg font-semibold text-white focus:outline-none focus:border-emerald-500" />
     </div>
 
-    <!-- Tasas (Se guardan automáticamente en tu dispositivo) -->
+    <!-- Tasas -->
     <div class="grid grid-cols-2 gap-3">
       <div>
         <label class="block text-xs text-slate-400 mb-1">Tasa BCV / Comercio (Bs)</label>
-        <input type="number" id="tasaBcv" value="915.75" step="0.01" oninput="guardarYCalcular()"
+        <input type="number" id="tasaBcv" value="0" step="0.01" oninput="calcular()"
           class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-emerald-500" />
       </div>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Tasa Venta USDT (Bs)</label>
-        <input type="number" id="tasaUsdt" value="1076.87" step="0.01" oninput="guardarYCalcular()"
+        <input type="number" id="tasaUsdt" value="0" step="0.01" oninput="calcular()"
           class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-emerald-500" />
       </div>
     </div>
@@ -45,12 +44,12 @@ calculadora
     <div class="grid grid-cols-2 gap-3">
       <div>
         <label class="block text-xs text-slate-400 mb-1">Tasa Promedio / Otra (Bs)</label>
-        <input type="number" id="tasaOtra" value="990.00" step="0.01" oninput="guardarYCalcular()"
+        <input type="number" id="tasaOtra" value="0" step="0.01" oninput="calcular()"
           class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-emerald-500" />
       </div>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Comisión P2P (%)</label>
-        <input type="number" id="comision" value="0" step="0.1" oninput="guardarYCalcular()"
+        <input type="number" id="comision" value="0" step="0.1" oninput="calcular()"
           class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-emerald-500" />
       </div>
     </div>
@@ -72,7 +71,7 @@ calculadora
       <div class="border-t border-slate-800 pt-3 flex justify-between items-center">
         <div>
           <span class="block text-xs text-slate-400">Ahorro Neto Real</span>
-          <span id="resPorcentaje" class="text-xs font-semibold text-emerald-400">0% de descuento</span>
+          <span id="resPorcentaje" class="text-xs font-semibold text-emerald-400">0,00% de ahorro</span>
         </div>
         <span id="resAhorro" class="text-2xl font-extrabold text-emerald-400">+0,00 USDT</span>
       </div>
@@ -80,39 +79,59 @@ calculadora
   </div>
 
   <script>
-    // Cargar datos guardados al iniciar la página
     window.addEventListener('DOMContentLoaded', () => {
-      cargarDatosGuardados();
-      
-      // Intentar actualizar automáticamente con internet solo si pasó un día o no hay registros de hoy
-      const ultimaSinc = localStorage.getItem('ultima_sincronizacion');
-      const hoy = new Date().toISOString().slice(0, 10);
-      
-      if (ultimaSinc !== hoy) {
-        cargarTasas(false); // Sincronización silenciosa en segundo plano
-      }
+      obtenerTasasEnVivo();
     });
 
-    function guardarYCalcular() {
-      // Guarda los inputs en el navegador por si el usuario los edita manualmente
-      localStorage.setItem('tasaBcv', document.getElementById('tasaBcv').value);
-      localStorage.setItem('tasaUsdt', document.getElementById('tasaUsdt').value);
-      localStorage.setItem('tasaOtra', document.getElementById('tasaOtra').value);
-      localStorage.setItem('comision', document.getElementById('comision').value);
-      calcular();
-    }
+    async function obtenerTasasEnVivo() {
+      const btn = document.getElementById('btnSync');
+      const estado = document.getElementById('estadoConexion');
 
-    function cargarDatosGuardados() {
-      if (localStorage.getItem('tasaBcv')) document.getElementById('tasaBcv').value = localStorage.getItem('tasaBcv');
-      if (localStorage.getItem('tasaUsdt')) document.getElementById('tasaUsdt').value = localStorage.getItem('tasaUsdt');
-      if (localStorage.getItem('tasaOtra')) document.getElementById('tasaOtra').value = localStorage.getItem('tasaOtra');
-      if (localStorage.getItem('comision')) document.getElementById('comision').value = localStorage.getItem('comision');
-      
-      const fecha = localStorage.getItem('ultima_sincronizacion');
-      if (fecha) {
-        document.getElementById('fechaActualizacion').textContent = `Tasas del día: ${fecha}`;
+      btn.disabled = true;
+      btn.textContent = '⏳ Buscando...';
+      estado.textContent = 'Consultando tasa del día en internet...';
+      estado.className = 'text-xs text-amber-400 mt-0.5';
+
+      try {
+        // cache: 'no-store' fuerza a pedir datos frescos sin usar caché vieja del navegador
+        const res = await fetch('https://ve.dolarapi.com/v1/dolares', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Error de red');
+
+        const data = await res.json();
+        const oficial = data.find(d => d.fuente === 'oficial');
+        const paralelo = data.find(d => d.fuente === 'paralelo');
+
+        if (oficial?.promedio) {
+          document.getElementById('tasaBcv').value = Number(oficial.promedio).toFixed(2);
+        }
+        if (paralelo?.promedio) {
+          document.getElementById('tasaUsdt').value = Number(paralelo.promedio).toFixed(2);
+          document.getElementById('tasaOtra').value = Number(paralelo.promedio).toFixed(2);
+        }
+
+        const ahora = new Date();
+        const fechaHoy = ahora.toLocaleDateString('es-VE', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
+        const horaActual = ahora.toLocaleTimeString('es-VE', {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        estado.textContent = `Tasa del día: ${fechaHoy} (${horaActual})`;
+        estado.className = 'text-xs text-emerald-400 mt-0.5';
+
+        calcular();
+      } catch (error) {
+        estado.textContent = 'Sin internet: ingresa o revisa las tasas manualmente';
+        estado.className = 'text-xs text-rose-400 mt-0.5';
+        calcular();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 Actualizar';
       }
-      calcular();
     }
 
     function calcular() {
@@ -132,50 +151,23 @@ calculadora
       document.getElementById('resBs').textContent = `Bs. ${totalBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       document.getElementById('resUsdtNecesarios').textContent = `${usdtNecesarios.toFixed(2)} USDT`;
       document.getElementById('resOtra').textContent = `$${equivOtra.toFixed(2)}`;
-      
+
       const elAhorro = document.getElementById('resAhorro');
       const elPct = document.getElementById('resPorcentaje');
-      
+
       if (ahorroUsdt >= 0) {
         elAhorro.textContent = `+${ahorroUsdt.toFixed(2)} USDT`;
-        elAhorro.className = "text-2xl font-extrabold text-emerald-400";
-        elPct.textContent = `${ahorroPct.toFixed(2)% de ahorro`;
-        elPct.className = "text-xs font-semibold text-emerald-400";
+        elAhorro.className = 'text-2xl font-extrabold text-emerald-400';
+        elPct.textContent = `${ahorroPct.toFixed(2)}% de ahorro`;
+        elPct.className = 'text-xs font-semibold text-emerald-400';
       } else {
         elAhorro.textContent = `${ahorroUsdt.toFixed(2)} USDT`;
-        elAhorro.className = "text-2xl font-extrabold text-rose-400";
+        elAhorro.className = 'text-2xl font-extrabold text-rose-400';
         elPct.textContent = `${Math.abs(ahorroPct).toFixed(2)}% más costoso`;
-        elPct.className = "text-xs font-semibold text-rose-400";
-      }
-    }
-
-    async function cargarTasas(forzado = false) {
-      const btn = document.getElementById('btnSync');
-      if (forzado) btn.textContent = '⏳ Sincronizando...';
-      
-      try {
-        const res = await fetch('https://ve.dolarapi.com/v1/dolares');
-        const data = await res.json();
-        const oficial = data.find(d => d.fuente === 'oficial');
-        const paralelo = data.find(d => d.fuente === 'paralelo');
-        
-        if (oficial?.promedio) document.getElementById('tasaBcv').value = oficial.promedio;
-        if (paralelo?.promedio) document.getElementById('tasaUsdt').value = paralelo.promedio;
-        
-        const hoy = new Date().toISOString().slice(0, 10);
-        localStorage.setItem('ultima_sincronizacion', hoy);
-        document.getElementById('fechaActualizacion').textContent = `Tasas actualizadas: ${hoy}`;
-        
-        guardarYCalcular();
-        if (forzado) alert('¡Tasas actualizadas con éxito!');
-      } catch (e) {
-        if (forzado) {
-          alert('No hay conexión a internet. Usando los últimos valores guardados en tu dispositivo.');
-        }
-      } finally {
-        if (forzado) btn.textContent = '🔄 Actualizar API';
+        elPct.className = 'text-xs font-semibold text-rose-400';
       }
     }
   </script>
 </body>
 </html>
+
