@@ -2,33 +2,352 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>💱 Calculadora JoanB · Conversor USD · USDT · VES</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>💱 Calculadora JoanB · USD · USDT · VES</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif;
-display:grid;place-items:center;min-height:100vh;padding:16px}
-main{width:min(450px,100%);background:#151515;padding:25px;border-radius:18px;
-box-shadow:0 0 25px #00ff8840}
-h1{text-align:center;color:#00ff88;margin-top:0;font-size:23px;line-height:1.3}
-.subtitulo{display:block;font-size:15px;color:#9ef5c8;font-weight:normal;margin-top:4px}
-label{display:block;margin-top:14px;color:#bbb;font-size:14px}
-input,select,button{width:100%;padding:12px;margin-top:6px;border:0;
-border-radius:9px;font-size:16px}
-input,select{background:#292929;color:#fff}
-input:disabled{background:#1b1b1b;color:#888;cursor:not-allowed}
-.modo-grupo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.modo-btn{margin-top:0;padding:10px;font-size:14px;background:#262626;color:#ccc;border:1px solid #383838}
-.modo-btn.activo{background:#00b86b;color:#fff;border-color:#00ff88}
-.acciones{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:18px}
+body{
+  margin:0;
+  background:#080808;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  display:grid;
+  place-items:center;
+  min-height:100vh;
+  padding:14px;
+}
+main{
+  width:min(470px,100%);
+  background:#151515;
+  padding:22px;
+  border-radius:18px;
+  box-shadow:0 0 28px #00ff8833;
+}
+h1{
+  text-align:center;
+  color:#00ff88;
+  margin:0;
+  font-size:22px;
+  line-height:1.25;
+}
+.subtitulo{
+  display:block;
+  font-size:14px;
+  color:#9ef5c8;
+  font-weight:normal;
+  margin-top:4px;
+}
+label,.label-texto{
+  display:block;
+  margin-top:14px;
+  color:#bbb;
+  font-size:13px;
+}
+input,button{
+  width:100%;
+  padding:11px 12px;
+  margin-top:6px;
+  border:0;
+  border-radius:9px;
+  font-size:16px;
+}
+input{
+  background:#262626;
+  color:#fff;
+  border:1px solid #333;
+  outline:none;
+}
+input:focus{border-color:#00ff8888}
+input:disabled{
+  background:#1b1b1b;
+  color:#888;
+  border-color:#262626;
+  cursor:not-allowed;
+}
+button{cursor:pointer;transition:opacity .15s,transform .08s}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.6;cursor:not-allowed}
+
+.modo-grupo{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:6px;
+}
+.modo-btn,.pill-btn,.chip-btn,.com-tipo-btn{
+  margin-top:0;
+  padding:9px 8px;
+  font-size:14px;
+  background:#242424;
+  color:#ccc;
+  border:1px solid #383838;
+}
+.modo-btn.activo,.pill-btn.activo,.com-tipo-btn.activo{
+  background:#00b86b;
+  color:#fff;
+  border-color:#00ff88;
+  font-weight:bold;
+}
+.estado{
+  font-size:12px;
+  color:#00ff88;
+  text-align:center;
+  margin-top:8px;
+  min-height:18px;
+  line-height:1.35;
+}
+.tasas-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.brecha-badge{
+  margin-top:10px;
+  padding:7px 10px;
+  border-radius:8px;
+  background:#1d2622;
+  border:1px solid #00ff8833;
+  color:#9ef5c8;
+  font-size:12.5px;
+  text-align:center;
+  min-height:16px;
+}
+.brecha-badge.oculta{display:none}
+.brecha-badge.alta{
+  background:#2a2315;
+  border-color:#ffd16655;
+  color:#ffd166;
+}
+.brecha-badge.negativa{
+  background:#2a191e;
+  border-color:#ff8fa355;
+  color:#ff8fa3;
+}
+
+.cantidad-row{
+  display:grid;
+  grid-template-columns:1fr 48px;
+  gap:8px;
+  margin-top:6px;
+}
+.cantidad-row input{margin-top:0}
+.btn-limpiar{
+  margin-top:0;
+  background:#2b2b2b;
+  color:#ff8fa3;
+  border:1px solid #444;
+  font-weight:bold;
+  padding:0;
+}
+.chips-row{
+  display:flex;
+  gap:6px;
+  margin-top:8px;
+}
+.chip-btn{
+  flex:1;
+  padding:7px 2px;
+  font-size:13px;
+  background:#202020;
+  color:#d7d7d7;
+  border-color:#343434;
+}
+.chip-btn:hover{border-color:#00ff8877;color:#fff}
+
+.pills-grupo{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:6px;
+}
+
+details.comision-box{
+  margin-top:12px;
+  background:#1c1c1c;
+  border:1px solid #2e2e2e;
+  border-radius:10px;
+  padding:8px 10px;
+}
+details.comision-box summary{
+  cursor:pointer;
+  font-size:13px;
+  color:#ccc;
+  list-style:none;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+details.comision-box summary::-webkit-details-marker{display:none}
+.com-grid{
+  display:grid;
+  grid-template-columns:96px 1fr;
+  gap:8px;
+  margin-top:10px;
+  align-items:center;
+}
+.com-grid input{
+  margin-top:0;
+  padding:8px 10px;
+  font-size:15px;
+}
+.com-tipo-grupo{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+}
+.com-tipo-btn{font-size:12px;padding:9px 4px}
+.com-chips{
+  display:flex;
+  gap:6px;
+  margin-top:8px;
+}
+
+.acciones{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+  margin-top:14px;
+}
 .acciones button{margin-top:0}
-.btn-sync{width:auto;padding:0 16px;background:#2b2b2b;color:#00ff88;border:1px solid #00ff8855}
-.btn-convertir{background:#00b86b;color:#fff;font-weight:bold;cursor:pointer}
-button{cursor:pointer}
-.resultado{margin-top:20px;padding:18px;background:#222;border-radius:12px;
-text-align:center;font-size:21px;line-height:1.5}
-.info{font-size:13px;color:#aaa;margin-top:12px;text-align:center;line-height:1.4}
-.estado{font-size:12px;color:#00ff88;text-align:center;margin-top:8px;min-height:18px;line-height:1.35}
+.btn-convertir{
+  background:#00b86b;
+  color:#fff;
+  font-weight:bold;
+}
+.btn-sync{
+  width:auto;
+  min-width:68px;
+  padding:0 14px;
+  background:#242424;
+  color:#00ff88;
+  border:1px solid #00ff8855;
+  font-size:15px;
+}
+
+.resultado{
+  margin-top:16px;
+  padding:16px 14px;
+  background:#1f1f1f;
+  border:1px solid #2d2d2d;
+  border-radius:12px;
+  text-align:center;
+  line-height:1.45;
+}
+.res-principal{
+  font-size:24px;
+  font-weight:bold;
+  color:#00ff88;
+}
+.res-sec{
+  font-size:16px;
+  color:#f0f0f0;
+  margin-top:4px;
+}
+.res-ahorro{
+  margin-top:10px;
+  padding:8px 10px;
+  border-radius:8px;
+  background:#16241d;
+  color:#9ef5c8;
+  font-size:13px;
+}
+.res-comision{
+  margin-top:8px;
+  padding:8px 10px;
+  border-radius:8px;
+  background:#242118;
+  color:#ffd166;
+  font-size:13px;
+}
+.copiar-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:10px;
+}
+.btn-copiar{
+  margin-top:0;
+  padding:9px 8px;
+  font-size:13px;
+  background:#262626;
+  color:#e8e8e8;
+  border:1px solid #3c3c3c;
+}
+.btn-copiar.ok{
+  background:#00b86b33;
+  border-color:#00ff88;
+  color:#00ff88;
+}
+
+.info{
+  font-size:12.5px;
+  color:#aaa;
+  margin-top:10px;
+  text-align:center;
+  line-height:1.4;
+}
+
+.btn-instalar{
+  display:none;
+  margin-top:12px;
+  padding:9px;
+  font-size:13px;
+  background:#16241d;
+  color:#00ff88;
+  border:1px dashed #00ff8866;
+}
+
+.historial{
+  margin-top:16px;
+  border-top:1px solid #292929;
+  padding-top:12px;
+}
+.historial-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:8px;
+  font-size:12.5px;
+  color:#bbb;
+}
+.btn-borrar-hist{
+  width:auto;
+  margin:0;
+  padding:4px 8px;
+  font-size:11.5px;
+  background:#242424;
+  color:#ff8fa3;
+  border:1px solid #3a2a2e;
+}
+.hist-lista{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.hist-item{
+  margin:0;
+  padding:8px 10px;
+  background:#1d1d1d;
+  border:1px solid #2c2c2c;
+  border-radius:8px;
+  color:#e0e0e0;
+  text-align:left;
+  font-size:12.5px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.hist-item:hover{border-color:#00ff8866}
+.hist-meta{color:#888;font-size:11px;display:block;margin-top:2px}
+.hist-bs{color:#00ff88;font-weight:bold;white-space:nowrap}
+.hist-vacio{color:#666;font-size:12px;text-align:center;margin:4px 0}
 </style>
 </head>
 <body>
@@ -38,7 +357,7 @@ text-align:center;font-size:21px;line-height:1.5}
     <span class="subtitulo">Conversor USD · USDT · VES</span>
   </h1>
 
-  <label>⚙️ Modo de tasas</label>
+  <span class="label-texto">⚙️ Modo de tasas</span>
   <div class="modo-grupo">
     <button type="button" id="btnManual" class="modo-btn activo" onclick="setModo('manual')">✍️ Manual</button>
     <button type="button" id="btnAuto" class="modo-btn" onclick="setModo('auto')">🌐 Automática</button>
@@ -46,51 +365,204 @@ text-align:center;font-size:21px;line-height:1.5}
 
   <div id="estadoSync" class="estado">Modo manual activo</div>
 
-  <label for="bcv">📈 Tasa USD BCV (Bs)</label>
-  <input id="bcv" type="number" value="0" min="0" step="any">
+  <div class="tasas-grid">
+    <div>
+      <label for="bcv">📈 BCV (Bs)</label>
+      <input id="bcv" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="0">
+    </div>
+    <div>
+      <label for="usdt">🪙 USDT (Bs)</label>
+      <input id="usdt" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="0">
+    </div>
+  </div>
 
-  <label for="usdt">🪙 Tasa USDT / Paralelo (Bs)</label>
-  <input id="usdt" type="number" value="0" min="0" step="any">
+  <div id="brechaBadge" class="brecha-badge oculta"></div>
 
   <label for="cantidad">💵 Cantidad</label>
-  <input id="cantidad" type="number" value="1" min="0" step="any">
+  <div class="cantidad-row">
+    <input id="cantidad" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="1">
+    <button type="button" id="btnLimpiar" class="btn-limpiar" title="Limpiar cantidad">C</button>
+  </div>
+  <div class="chips-row">
+    <button type="button" class="chip-btn" onclick="sumarMonto(5)">+5</button>
+    <button type="button" class="chip-btn" onclick="sumarMonto(10)">+10</button>
+    <button type="button" class="chip-btn" onclick="sumarMonto(20)">+20</button>
+    <button type="button" class="chip-btn" onclick="sumarMonto(50)">+50</button>
+    <button type="button" class="chip-btn" onclick="sumarMonto(100)">+100</button>
+  </div>
 
-  <label for="moneda">🔄 Convertir desde</label>
-  <select id="moneda">
-    <option value="USD">USD · Dólar BCV</option>
-    <option value="USDT">USDT · Binance P2P</option>
-    <option value="VES">VES · Bolívar</option>
-  </select>
+  <span class="label-texto">🔄 Convertir desde</span>
+  <div class="pills-grupo" role="group" aria-label="Moneda de origen">
+    <button type="button" class="pill-btn activo" data-moneda="USD" onclick="setMoneda('USD')">USD · BCV</button>
+    <button type="button" class="pill-btn" data-moneda="USDT" onclick="setMoneda('USDT')">USDT</button>
+    <button type="button" class="pill-btn" data-moneda="VES" onclick="setMoneda('VES')">VES · Bs</button>
+  </div>
+
+  <details class="comision-box" id="comisionDetails">
+    <summary>
+      <span>💸 Comisión P2P / Banco (opcional)</span>
+      <span id="comisionResumen">0%</span>
+    </summary>
+    <div class="com-grid">
+      <input id="comisionPct" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="0" aria-label="Porcentaje de comisión">
+      <div class="com-tipo-grupo">
+        <button type="button" id="btnComSumar" class="com-tipo-btn activo" onclick="setComisionTipo('sumar')">+ Sumar</button>
+        <button type="button" id="btnComRestar" class="com-tipo-btn" onclick="setComisionTipo('restar')">− Restar</button>
+      </div>
+    </div>
+    <div class="com-chips">
+      <button type="button" class="chip-btn" onclick="setComisionPreset(0)">0%</button>
+      <button type="button" class="chip-btn" onclick="setComisionPreset(0.3)">0.3% PM</button>
+      <button type="button" class="chip-btn" onclick="setComisionPreset(0.5)">0.5%</button>
+      <button type="button" class="chip-btn" onclick="setComisionPreset(1)">1%</button>
+    </div>
+  </details>
 
   <div class="acciones">
-    <button type="button" class="btn-convertir" onclick="convertir()">🔁 Convertir</button>
-    <button type="button" id="btnActualizar" class="btn-sync" onclick="cargarTasasAutomaticas(true)" title="Forzar actualización ahora">🔄 Auto</button>
+    <button type="button" class="btn-convertir" onclick="convertirYGuardar()">🔁 Convertir y guardar</button>
+    <button type="button" id="btnActualizar" class="btn-sync" onclick="cargarTasasAutomaticas(true)" title="Actualizar tasas ahora">🔄</button>
   </div>
 
   <div id="resultado" class="resultado">Introduce las tasas para ver el resultado</div>
+
+  <div class="copiar-row" id="copiarRow" style="display:none">
+    <button type="button" id="btnCopiarBs" class="btn-copiar" onclick="copiarBs()">📋 Copiar Bs</button>
+    <button type="button" id="btnCopiarResumen" class="btn-copiar" onclick="copiarResumen()">🧾 Copiar resumen</button>
+  </div>
+
   <div id="info" class="info"></div>
+
+  <button type="button" id="btnInstalar" class="btn-instalar">📲 Instalar como app en tu teléfono</button>
+
+  <section class="historial" aria-label="Historial de conversiones">
+    <div class="historial-header">
+      <span>🕘 Historial reciente (máx. 5)</span>
+      <button type="button" class="btn-borrar-hist" onclick="limpiarHistorial()">Borrar</button>
+    </div>
+    <div id="histLista" class="hist-lista"></div>
+  </section>
 </main>
 
 <script>
 const bcvEl = document.getElementById("bcv");
 const usdtEl = document.getElementById("usdt");
 const cantidadEl = document.getElementById("cantidad");
-const monedaEl = document.getElementById("moneda");
+const comisionPctEl = document.getElementById("comisionPct");
+const comisionResumenEl = document.getElementById("comisionResumen");
+const brechaBadgeEl = document.getElementById("brechaBadge");
 const resultadoEl = document.getElementById("resultado");
 const infoEl = document.getElementById("info");
 const estadoSyncEl = document.getElementById("estadoSync");
 const btnManualEl = document.getElementById("btnManual");
 const btnAutoEl = document.getElementById("btnAuto");
+const btnActualizarEl = document.getElementById("btnActualizar");
+const btnComSumarEl = document.getElementById("btnComSumar");
+const btnComRestarEl = document.getElementById("btnComRestar");
+const copiarRowEl = document.getElementById("copiarRow");
+const btnCopiarBsEl = document.getElementById("btnCopiarBs");
+const btnCopiarResumenEl = document.getElementById("btnCopiarResumen");
+const histListaEl = document.getElementById("histLista");
+const btnInstalarEl = document.getElementById("btnInstalar");
+const pillBtns = Array.from(document.querySelectorAll(".pill-btn"));
 
-// Terceros que leen la tasa oficial BCV sin consultar bcv.org.ve directo desde el navegador
 const PROXY_BCV_TEXTO = "https://r.jina.ai/http://www.bcv.org.ve/";
 const API_BCV_RESPALDO = "https://ve.dolarapi.com/v1/dolares/oficial";
 const API_USDT = "https://ve.dolarapi.com/v1/dolares/paralelo";
 
-const INTERVALO_AUTO_MS = 300000; // Revisión cada 5 minutos
+const INTERVALO_AUTO_MS = 300000;
+const TIMEOUT_PROXY_MS = 4000;
+const TIMEOUT_API_MS = 5000;
+const MAX_HISTORIAL = 5;
 
-let modoActual = localStorage.getItem("modo_tasas") || "manual";
+const KEYS = {
+  modo: "modo_tasas",
+  bcv: "tasa_bcv",
+  usdt: "tasa_usdt",
+  ultimaAct: "ultima_actualizacion",
+  fuente: "fuente_tasas",
+  ultimaMs: "ultima_consulta_ms",
+  moneda: "moneda_seleccionada",
+  comPct: "comision_pct",
+  comTipo: "comision_tipo",
+  historial: "historial_conversiones"
+};
+
+let modoActual = localStorage.getItem(KEYS.modo) || "manual";
+let monedaActual = localStorage.getItem(KEYS.moneda) || "USD";
+let comisionTipo = localStorage.getItem(KEYS.comTipo) || "sumar";
+let ultimaActualizacion = localStorage.getItem(KEYS.ultimaAct) || "";
+let fuenteActual = localStorage.getItem(KEYS.fuente) || "";
+let ultimaConsultaMs = Number(localStorage.getItem(KEYS.ultimaMs)) || 0;
 let timerAuto = null;
+let consultando = false;
+let ultimoCalculo = null;
+let deferredInstallPrompt = null;
+
+function parseDecimal(raw) {
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : NaN;
+  let s = String(raw || "").trim().replace(/\s+/g, "");
+  if (!s) return NaN;
+  s = s.replace(/[^0-9.,-]/g, "");
+  const lastComma = s.lastIndexOf(",");
+  const lastDot = s.lastIndexOf(".");
+  if (lastComma !== -1 && lastDot !== -1) {
+    if (lastComma > lastDot) {
+      s = s.replace(/\./g, "").replace(",", ".");
+    } else {
+      s = s.replace(/,/g, "");
+    }
+  } else if (lastComma !== -1) {
+    const parts = s.split(",");
+    s = parts.length > 2 ? parts[0] + "." + parts.slice(1).join("") : s.replace(",", ".");
+  } else if (lastDot !== -1) {
+    const parts = s.split(".");
+    if (parts.length > 2) s = parts[0] + "." + parts.slice(1).join("");
+  }
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+function sanitizarCampoDecimal(el) {
+  const original = el.value;
+  const limpio = original.replace(/[^0-9.,]/g, "");
+  if (limpio !== original) {
+    const pos = el.selectionStart ?? limpio.length;
+    const diff = original.length - limpio.length;
+    el.value = limpio;
+    const newPos = Math.max(0, pos - diff);
+    try { el.setSelectionRange(newPos, newPos); } catch (_) {}
+  }
+}
+
+function formatInputTasa(valor, maxDec = 4) {
+  return valor.toLocaleString("en-US", {
+    useGrouping: false,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: maxDec
+  });
+}
+
+function formatearVE(valor, minDec = 2, maxDec = 2) {
+  return valor.toLocaleString("es-VE", {
+    minimumFractionDigits: minDec,
+    maximumFractionDigits: maxDec
+  });
+}
+
+function urlSinCache(baseUrl) {
+  const sep = baseUrl.includes("?") ? "&" : "?";
+  return `${baseUrl}${sep}_=${Date.now()}`;
+}
+
+async function fetchConTimeout(url, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { cache: "no-store", signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function detenerTemporizadorAuto() {
   if (timerAuto !== null) {
@@ -102,151 +574,519 @@ function detenerTemporizadorAuto() {
 function iniciarTemporizadorAuto() {
   detenerTemporizadorAuto();
   timerAuto = setInterval(() => {
-    if (modoActual === "auto") {
-      cargarTasasAutomaticas(false);
-    }
+    if (modoActual === "auto") cargarTasasAutomaticas(false);
   }, INTERVALO_AUTO_MS);
+}
+
+function mostrarEstadoPersistente(prefijo, color = "#00ff88") {
+  estadoSyncEl.style.color = color;
+  if (ultimaActualizacion) {
+    const fuenteTxt = fuenteActual ? ` · ${fuenteActual}` : "";
+    estadoSyncEl.textContent = `${prefijo} · Última: ${ultimaActualizacion}${fuenteTxt}`;
+  } else {
+    estadoSyncEl.textContent = prefijo;
+  }
 }
 
 function setModo(nuevoModo) {
   modoActual = nuevoModo;
-  localStorage.setItem("modo_tasas", nuevoModo);
+  localStorage.setItem(KEYS.modo, nuevoModo);
 
   const esManual = nuevoModo === "manual";
   btnManualEl.classList.toggle("activo", esManual);
   btnAutoEl.classList.toggle("activo", !esManual);
-
   bcvEl.disabled = !esManual;
   usdtEl.disabled = !esManual;
 
   if (esManual) {
     detenerTemporizadorAuto();
-    estadoSyncEl.style.color = "#00ff88";
-    estadoSyncEl.textContent = "Modo manual activo — escribe o ajusta las tasas";
+    mostrarEstadoPersistente("Modo manual activo", "#00ff88");
     convertir();
   } else {
-    estadoSyncEl.style.color = "#ffd166";
-    estadoSyncEl.textContent = "Modo automático activo — consultando tasa BCV...";
+    mostrarEstadoPersistente("Modo automático · consultando...", "#ffd166");
     cargarTasasAutomaticas(true);
     iniciarTemporizadorAuto();
   }
 }
 
-function urlSinCache(baseUrl) {
-  const sep = baseUrl.includes("?") ? "&" : "?";
-  return `${baseUrl}${sep}_=${Date.now()}`;
+function setMoneda(nuevaMoneda) {
+  monedaActual = nuevaMoneda;
+  localStorage.setItem(KEYS.moneda, nuevaMoneda);
+  pillBtns.forEach(btn => {
+    btn.classList.toggle("activo", btn.dataset.moneda === nuevaMoneda);
+  });
+  convertir();
 }
 
-// Extrae la tasa USD publicada en el portal BCV a través del servicio lector de terceros
+function setComisionTipo(tipo) {
+  comisionTipo = tipo;
+  localStorage.setItem(KEYS.comTipo, tipo);
+  btnComSumarEl.classList.toggle("activo", tipo === "sumar");
+  btnComRestarEl.classList.toggle("activo", tipo === "restar");
+  convertir();
+}
+
+function setComisionPreset(pct) {
+  comisionPctEl.value = String(pct);
+  convertir();
+}
+
+function sumarMonto(valor) {
+  const actual = Math.max(0, parseDecimal(cantidadEl.value) || 0);
+  const nuevo = actual + valor;
+  cantidadEl.value = Number.isInteger(nuevo) ? String(nuevo) : nuevo.toFixed(2);
+  convertir();
+}
+
+function guardarTimestamp(fuenteTexto) {
+  const ahora = new Date();
+  ultimaActualizacion = ahora.toLocaleString("es-VE", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+  fuenteActual = fuenteTexto;
+  ultimaConsultaMs = ahora.getTime();
+  localStorage.setItem(KEYS.ultimaAct, ultimaActualizacion);
+  localStorage.setItem(KEYS.fuente, fuenteActual);
+  localStorage.setItem(KEYS.ultimaMs, String(ultimaConsultaMs));
+}
+
 async function obtenerBcvViaTercero() {
   try {
-    const resp = await fetch(urlSinCache(PROXY_BCV_TEXTO), { cache: "no-store" });
+    const resp = await fetchConTimeout(urlSinCache(PROXY_BCV_TEXTO), TIMEOUT_PROXY_MS);
     if (!resp.ok) throw new Error("Proxy BCV no disponible");
 
     const texto = await resp.text();
-    // Busca el bloque USD seguido del valor con coma decimal (ej. USD 45,12340000)
-    const match = texto.match(/USD\s+([0-9]{1,4}[.,][0-9]{2,8})/i);
+    const match = texto.match(/\bUSD\b[^\d]{0,30}([0-9]{1,4}(?:[.,][0-9]{3})*[.,][0-9]{2,8}|[0-9]{1,5}[.,][0-9]{2,8})/i);
     if (!match) throw new Error("No se encontró USD en respuesta del proxy");
 
-    const valor = Number(match[1].replace(",", "."));
-    if (valor > 0) {
+    const valor = parseDecimal(match[1]);
+    if (Number.isFinite(valor) && valor > 0) {
       return { tasa: valor, origen: "BCV vía proxy" };
     }
   } catch (_) {
-    // Si el proxy falla o tarda, pasa al respaldo JSON
+    // Si el proxy falla o excede el timeout, pasa al respaldo JSON
   }
 
-  const respRespaldo = await fetch(urlSinCache(API_BCV_RESPALDO), { cache: "no-store" });
+  const respRespaldo = await fetchConTimeout(urlSinCache(API_BCV_RESPALDO), TIMEOUT_API_MS);
   if (!respRespaldo.ok) throw new Error("Error en respaldo BCV");
   const data = await respRespaldo.json();
   const valorRespaldo = Number(data.promedio);
-  if (valorRespaldo <= 0) throw new Error("Valor BCV inválido");
+  if (!Number.isFinite(valorRespaldo) || valorRespaldo <= 0) throw new Error("Valor BCV inválido");
 
   return { tasa: valorRespaldo, origen: "DolarApi BCV" };
 }
 
 async function obtenerUsdt() {
-  const resp = await fetch(urlSinCache(API_USDT), { cache: "no-store" });
+  const resp = await fetchConTimeout(urlSinCache(API_USDT), TIMEOUT_API_MS);
   if (!resp.ok) throw new Error("Error en API USDT");
   const data = await resp.json();
   const valor = Number(data.promedio);
-  if (valor <= 0) throw new Error("Valor USDT inválido");
+  if (!Number.isFinite(valor) || valor <= 0) throw new Error("Valor USDT inválido");
   return valor;
 }
 
 async function cargarTasasAutomaticas(forzadoManualmente = true) {
+  if (consultando) return;
+  consultando = true;
+  btnActualizarEl.disabled = true;
+  btnActualizarEl.textContent = "⏳";
+
   if (forzadoManualmente) {
     estadoSyncEl.style.color = "#ffd166";
-    estadoSyncEl.textContent = "Consultando tasa BCV vía tercero...";
+    estadoSyncEl.textContent = "Consultando BCV y USDT...";
   }
 
   try {
-    const [bcvInfo, tasaUsdt] = await Promise.all([
+    const [resBcv, resUsdt] = await Promise.allSettled([
       obtenerBcvViaTercero(),
       obtenerUsdt()
     ]);
 
-    bcvEl.value = bcvInfo.tasa.toFixed(2);
-    usdtEl.value = tasaUsdt.toFixed(2);
-    localStorage.setItem("tasa_bcv", bcvEl.value);
-    localStorage.setItem("tasa_usdt", usdtEl.value);
+    const bcvOk = resBcv.status === "fulfilled";
+    const usdtOk = resUsdt.status === "fulfilled";
 
-    const horaConsulta = new Date().toLocaleTimeString("es-VE");
-    estadoSyncEl.style.color = "#00ff88";
-    estadoSyncEl.textContent = `Actualizado (${horaConsulta}) · Fuente: ${bcvInfo.origen}`;
+    if (bcvOk) {
+      bcvEl.value = formatInputTasa(resBcv.value.tasa, 4);
+      localStorage.setItem(KEYS.bcv, bcvEl.value);
+    }
+    if (usdtOk) {
+      usdtEl.value = formatInputTasa(resUsdt.value, 2);
+      localStorage.setItem(KEYS.usdt, usdtEl.value);
+    }
+
+    if (bcvOk && usdtOk) {
+      guardarTimestamp(resBcv.value.origen);
+      estadoSyncEl.style.color = "#00ff88";
+      estadoSyncEl.textContent = `Actualizado (${ultimaActualizacion}) · ${fuenteActual}`;
+    } else if (bcvOk || usdtOk) {
+      const detalle = bcvOk ? `BCV OK (${resBcv.value.origen}), USDT falló` : "USDT OK, BCV falló";
+      guardarTimestamp(detalle);
+      estadoSyncEl.style.color = "#ffd166";
+      estadoSyncEl.textContent = `Parcial (${ultimaActualizacion}) · ${detalle}`;
+    } else {
+      mostrarEstadoPersistente("Sin conexión (usando guardadas)", "#ff8fa3");
+    }
 
     convertir();
-  } catch (err) {
-    estadoSyncEl.style.color = "#ff8fa3";
-    estadoSyncEl.textContent = "No se pudo conectar con los servicios. Usa modo Manual.";
-    convertir();
+  } finally {
+    consultando = false;
+    btnActualizarEl.disabled = false;
+    btnActualizarEl.textContent = "🔄";
   }
 }
 
+function actualizarBrecha(b, u) {
+  if (b <= 0 || u <= 0) {
+    brechaBadgeEl.className = "brecha-badge oculta";
+    brechaBadgeEl.textContent = "";
+    return { brecha: 0, diffBs: 0 };
+  }
+  const diffBs = u - b;
+  const brecha = (diffBs / b) * 100;
+
+  if (brecha > 0.005) {
+    brechaBadgeEl.className = brecha >= 15 ? "brecha-badge alta" : "brecha-badge";
+    brechaBadgeEl.textContent = `📊 Brecha cambiaria: +${formatearVE(brecha)}% (+${formatearVE(diffBs)} Bs)`;
+  } else if (brecha < -0.005) {
+    brechaBadgeEl.className = "brecha-badge negativa";
+    brechaBadgeEl.textContent = `📊 Brecha cambiaria: ${formatearVE(brecha)}% (${formatearVE(diffBs)} Bs)`;
+  } else {
+    brechaBadgeEl.className = "brecha-badge";
+    brechaBadgeEl.textContent = "📊 Brecha cambiaria: 0,00% (paridad)";
+  }
+  return { brecha, diffBs };
+}
+
 function convertir() {
-  const b = Number(bcvEl.value);
-  const u = Number(usdtEl.value);
-  const n = Math.max(0, Number(cantidadEl.value) || 0);
-  const m = monedaEl.value;
+  const b = parseDecimal(bcvEl.value);
+  const u = parseDecimal(usdtEl.value);
+  const nRaw = parseDecimal(cantidadEl.value);
+  const n = Number.isFinite(nRaw) ? Math.max(0, nRaw) : 0;
+
+  const comRaw = parseDecimal(comisionPctEl.value);
+  const comPct = Number.isFinite(comRaw) ? Math.min(99.99, Math.max(0, comRaw)) : 0;
 
   if (modoActual === "manual") {
-    localStorage.setItem("tasa_bcv", bcvEl.value);
-    localStorage.setItem("tasa_usdt", usdtEl.value);
+    if (Number.isFinite(b) && b > 0) localStorage.setItem(KEYS.bcv, bcvEl.value.trim());
+    if (Number.isFinite(u) && u > 0) localStorage.setItem(KEYS.usdt, usdtEl.value.trim());
   }
+  localStorage.setItem(KEYS.comPct, comPct > 0 ? String(comPct) : "0");
 
-  if (b <= 0 || u <= 0) {
-    resultadoEl.textContent = "⚠️ Introduce ambas tasas (mayor que 0)";
+  const signoCom = comisionTipo === "sumar" ? "+" : "−";
+  comisionResumenEl.textContent = comPct > 0 ? `${signoCom}${formatearVE(comPct, 0, 2)}%` : "0%";
+
+  if (!Number.isFinite(b) || !Number.isFinite(u) || b <= 0 || u <= 0) {
+    ultimoCalculo = null;
+    brechaBadgeEl.className = "brecha-badge oculta";
+    resultadoEl.textContent = "⚠️ Introduce ambas tasas (mayores que 0)";
+    copiarRowEl.style.display = "none";
     infoEl.textContent = "";
     return;
   }
 
-  const ves = m === "USD" ? n * b : m === "USDT" ? n * u : n;
+  const { brecha } = actualizarBrecha(b, u);
+
+  const ves = monedaActual === "USD" ? n * b : monedaActual === "USDT" ? n * u : n;
   const usd = ves / b;
   const usdtV = ves / u;
 
-  resultadoEl.innerHTML =
-    `🇻🇪 <b>${ves.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Bs</b><br>` +
-    `💵 $${usd.toFixed(2)} · 🪙 ${usdtV.toFixed(2)} USDT`;
+  const comisionBs = ves * (comPct / 100);
+  const vesFinal = comisionTipo === "sumar" ? ves + comisionBs : Math.max(0, ves - comisionBs);
+  const usdFinal = vesFinal / b;
+  const usdtFinal = vesFinal / u;
 
-  infoEl.textContent = `BCV: ${b.toFixed(2)} Bs · USDT: ${u.toFixed(2)} Bs`;
+  const descuentoRealPct = ((u - b) / u) * 100;
+  let textoAhorro = "";
+  if (monedaActual === "USD") {
+    if (brecha > 0.005) {
+      textoAhorro = `💡 Te sale en <b>${formatearVE(usdtV)} USDT</b> reales (ahorras <b>${formatearVE(descuentoRealPct)}%</b> pagando en Bs)`;
+    } else if (brecha < -0.005) {
+      textoAhorro = `💡 Te sale en <b>${formatearVE(usdtV)} USDT</b> reales (pagas <b>${formatearVE(Math.abs(descuentoRealPct))}%</b> más vs. BCV)`;
+    } else {
+      textoAhorro = `💡 BCV y USDT están a la par (<b>${formatearVE(usdtV)} USDT</b>)`;
+    }
+  } else if (monedaActual === "USDT") {
+    const diffUsd = usd - n;
+    if (brecha > 0.005) {
+      textoAhorro = `💡 Cambiando a Bs rindes como <b>$${formatearVE(usd)}</b> a BCV (+$${formatearVE(diffUsd)})`;
+    } else if (brecha < -0.005) {
+      textoAhorro = `💡 A tasa BCV equivale a <b>$${formatearVE(usd)}</b> (−$${formatearVE(Math.abs(diffUsd))})`;
+    } else {
+      textoAhorro = "💡 BCV y USDT están a la par";
+    }
+  } else {
+    if (brecha > 0.005) {
+      textoAhorro = `💡 En Binance son <b>${formatearVE(usdtV)} USDT</b> reales (${formatearVE(descuentoRealPct)}% menos que a BCV)`;
+    } else {
+      textoAhorro = `💡 Equivalencia directa: <b>${formatearVE(usdtV)} USDT</b>`;
+    }
+  }
+
+  let htmlComision = "";
+  if (comPct > 0) {
+    const etiqueta = comisionTipo === "sumar" ? "Envías total" : "Recibes limpio";
+    const opSigno = comisionTipo === "sumar" ? "+" : "−";
+    htmlComision =
+      `<div class="res-comision">` +
+      `💸 ${etiqueta} (${opSigno}${formatearVE(comPct, 0, 2)}%): <b>${formatearVE(vesFinal)} Bs</b>` +
+      ` (${opSigno}${formatearVE(comisionBs)} Bs)<br>` +
+      `$${formatearVE(usdFinal)} · ${formatearVE(usdtFinal)} USDT` +
+      `</div>`;
+  }
+
+  resultadoEl.innerHTML =
+    `<div class="res-principal">🇻🇪 ${formatearVE(ves)} Bs</div>` +
+    `<div class="res-sec">💵 $${formatearVE(usd)} USD · 🪙 ${formatearVE(usdtV)} USDT</div>` +
+    `<div class="res-ahorro">${textoAhorro}</div>` +
+    htmlComision;
+
+  btnCopiarBsEl.textContent = comPct > 0
+    ? (comisionTipo === "sumar" ? "📋 Copiar total Bs" : "📋 Copiar neto Bs")
+    : "📋 Copiar Bs";
+  copiarRowEl.style.display = "grid";
+
+  infoEl.textContent = `BCV: ${formatearVE(b, 2, 4)} Bs · USDT: ${formatearVE(u, 2, 2)} Bs`;
+
+  ultimoCalculo = {
+    cantidad: n,
+    moneda: monedaActual,
+    bcv: b,
+    usdtRate: u,
+    ves,
+    usd,
+    usdt: usdtV,
+    comPct,
+    comisionTipo,
+    vesFinal,
+    usdFinal,
+    usdtFinal,
+    comisionBs,
+    brecha
+  };
 }
+
+function leerHistorial() {
+  try {
+    const data = JSON.parse(localStorage.getItem(KEYS.historial) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function guardarEnHistorial(calc) {
+  if (!calc || calc.cantidad <= 0) return;
+  const lista = leerHistorial();
+  const primero = lista[0];
+
+  const esDuplicado = primero &&
+    primero.cantidad === calc.cantidad &&
+    primero.moneda === calc.moneda &&
+    primero.bcv === calc.bcv &&
+    primero.usdtRate === calc.usdtRate &&
+    primero.comPct === calc.comPct &&
+    primero.comisionTipo === calc.comisionTipo;
+
+  const hora = new Date().toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" });
+  const registro = {
+    hora,
+    cantidad: calc.cantidad,
+    moneda: calc.moneda,
+    ves: calc.comPct > 0 ? calc.vesFinal : calc.ves,
+    usd: calc.comPct > 0 ? calc.usdFinal : calc.usd,
+    usdt: calc.comPct > 0 ? calc.usdtFinal : calc.usdt,
+    bcv: calc.bcv,
+    usdtRate: calc.usdtRate,
+    comPct: calc.comPct,
+    comisionTipo: calc.comisionTipo
+  };
+
+  if (esDuplicado) {
+    lista[0] = registro;
+  } else {
+    lista.unshift(registro);
+  }
+  const recortado = lista.slice(0, MAX_HISTORIAL);
+  localStorage.setItem(KEYS.historial, JSON.stringify(recortado));
+  renderHistorial();
+}
+
+function renderHistorial() {
+  const lista = leerHistorial();
+  histListaEl.textContent = "";
+
+  if (lista.length === 0) {
+    const p = document.createElement("p");
+    p.className = "hist-vacio";
+    p.textContent = "Aún no hay conversiones guardadas.";
+    histListaEl.appendChild(p);
+    return;
+  }
+
+  lista.forEach(item => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "hist-item";
+    btn.title = "Toca para cargar esta conversión con las tasas actuales";
+    btn.addEventListener("click", () => {
+      cantidadEl.value = String(item.cantidad);
+      comisionPctEl.value = String(item.comPct || 0);
+      setComisionTipo(item.comisionTipo || "sumar");
+      setMoneda(item.moneda || "USD");
+    });
+
+    const izq = document.createElement("div");
+    const comTxt = item.comPct > 0 ? ` (${item.comisionTipo === "sumar" ? "+" : "−"}${formatearVE(item.comPct, 0, 2)}%)` : "";
+    const titulo = document.createElement("span");
+    titulo.textContent = `${formatearVE(item.cantidad, 0, 2)} ${item.moneda}${comTxt}`;
+
+    const meta = document.createElement("span");
+    meta.className = "hist-meta";
+    meta.textContent = `${item.hora} · $${formatearVE(item.usd)} · ${formatearVE(item.usdt)} USDT`;
+
+    izq.appendChild(titulo);
+    izq.appendChild(meta);
+
+    const der = document.createElement("span");
+    der.className = "hist-bs";
+    der.textContent = `${formatearVE(item.ves)} Bs`;
+
+    btn.appendChild(izq);
+    btn.appendChild(der);
+    histListaEl.appendChild(btn);
+  });
+}
+
+function limpiarHistorial() {
+  localStorage.removeItem(KEYS.historial);
+  renderHistorial();
+}
+
+function convertirYGuardar() {
+  convertir();
+  if (ultimoCalculo && ultimoCalculo.cantidad > 0) {
+    guardarEnHistorial(ultimoCalculo);
+  }
+}
+
+async function copiarTexto(texto, btn) {
+  let ok = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      ok = true;
+    } catch (_) {}
+  }
+  if (!ok) {
+    const ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  if (ok) {
+    if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+    clearTimeout(btn._timer);
+    btn.textContent = "✅ ¡Copiado!";
+    btn.classList.add("ok");
+    btn._timer = setTimeout(() => {
+      btn.textContent = btn.dataset.orig;
+      btn.classList.remove("ok");
+    }, 1500);
+  }
+}
+
+function copiarBs() {
+  if (!ultimoCalculo) return;
+  const montoBs = ultimoCalculo.comPct > 0 ? ultimoCalculo.vesFinal : ultimoCalculo.ves;
+  // Formato sin separador de miles para pegar directo en Pago Móvil
+  const limpio = montoBs.toFixed(2).replace(".", ",");
+  copiarTexto(limpio, btnCopiarBsEl);
+}
+
+function copiarResumen() {
+  if (!ultimoCalculo) return;
+  const c = ultimoCalculo;
+  const lineas = [
+    `${formatearVE(c.cantidad, 0, 2)} ${c.moneda} = ${formatearVE(c.ves)} Bs`,
+    `USD BCV: $${formatearVE(c.usd)} · USDT: ${formatearVE(c.usdt)}`,
+    `Tasas: BCV ${formatearVE(c.bcv, 2, 4)} | USDT ${formatearVE(c.usdtRate, 2, 2)} | Brecha: ${c.brecha > 0 ? "+" : ""}${formatearVE(c.brecha)}%`
+  ];
+  if (c.comPct > 0) {
+    const etiqueta = c.comisionTipo === "sumar" ? "Total con comisión" : "Neto tras comisión";
+    const op = c.comisionTipo === "sumar" ? "+" : "−";
+    lineas.push(`${etiqueta} (${op}${formatearVE(c.comPct, 0, 2)}%): ${formatearVE(c.vesFinal)} Bs`);
+  }
+  copiarTexto(lineas.join("\n"), btnCopiarResumenEl);
+}
+
+document.getElementById("btnLimpiar").addEventListener("click", () => {
+  cantidadEl.value = "";
+  cantidadEl.focus();
+  convertir();
+});
+
+[bcvEl, usdtEl, cantidadEl, comisionPctEl].forEach(el => {
+  el.addEventListener("input", () => {
+    sanitizarCampoDecimal(el);
+    convertir();
+  });
+  el.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      convertirYGuardar();
+    }
+  });
+});
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && modoActual === "auto") {
-    cargarTasasAutomaticas(false);
+    if (Date.now() - ultimaConsultaMs > 60000) {
+      cargarTasasAutomaticas(false);
+    }
   }
 });
 
-const guardadaBcv = localStorage.getItem("tasa_bcv");
-const guardadaUsdt = localStorage.getItem("tasa_usdt");
-if (guardadaBcv !== null) bcvEl.value = guardadaBcv;
-if (guardadaUsdt !== null) usdtEl.value = guardadaUsdt;
-
-[bcvEl, usdtEl, cantidadEl, monedaEl].forEach(el => {
-  el.addEventListener("input", convertir);
-  el.addEventListener("change", convertir);
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  btnInstalarEl.style.display = "block";
 });
 
+btnInstalarEl.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  btnInstalarEl.style.display = "none";
+});
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+// Restaurar estado guardado
+const guardadaBcv = localStorage.getItem(KEYS.bcv);
+const guardadaUsdt = localStorage.getItem(KEYS.usdt);
+const guardadaCom = localStorage.getItem(KEYS.comPct);
+if (guardadaBcv && parseDecimal(guardadaBcv) > 0) bcvEl.value = guardadaBcv;
+if (guardadaUsdt && parseDecimal(guardadaUsdt) > 0) usdtEl.value = guardadaUsdt;
+if (guardadaCom) comisionPctEl.value = guardadaCom;
+
+btnComSumarEl.classList.toggle("activo", comisionTipo === "sumar");
+btnComRestarEl.classList.toggle("activo", comisionTipo === "restar");
+pillBtns.forEach(btn => btn.classList.toggle("activo", btn.dataset.moneda === monedaActual));
+
+renderHistorial();
 setModo(modoActual);
 </script>
 </body>
