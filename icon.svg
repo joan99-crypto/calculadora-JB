@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#080808" />
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="#151515" stroke="#00ff88" stroke-width="14" />
+  <text x="256" y="255" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="148" fill="#00ff88">JB</text>
+  <text x="256" y="365" text-anchor="middle" font-family="Arial,sans-serif" font-size="82" fill="#9ef5c8">⇄ $</text>
+</svg>
